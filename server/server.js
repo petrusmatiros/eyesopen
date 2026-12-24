@@ -77,6 +77,12 @@ function checkClearData() {
 	const whenToResetTime = whenToReset.toLocaleTimeString();
 	if (currentTime === whenToResetTime) {
 		console.log("clearing data");
+		// Stop running game clocks first, otherwise they tick against cleared maps and crash
+		for (const room of rooms.values()) {
+			const game = room.getGame();
+			clearInterval(game.getGameInterval());
+			game.setGameInterval(null);
+		}
 		// Clear rooms
 		rooms.clear();
 		// Clear connected users
@@ -3999,8 +4005,14 @@ io.on("connection", async (socket) => {
 	// ! FIX THIS
 	function gameHandler(playerID) {
 		// ? PROXY HANDLING
+		if (!checkUserExist(playerID)) {
+			return;
+		}
 		const roomCode = connectedUsers.get(playerID).getCurrentRoom();
 		const room = rooms.get(roomCode);
+		if (room === undefined) {
+			return;
+		}
 		const game = room.getGame();
 		if (game.getProgress() && game.getDone() === false) {
 			if (game.getCycle() === "Night") {
@@ -6256,10 +6268,20 @@ io.on("connection", async (socket) => {
 	});
 
 	function resetSocketActions(playerID) {
-		const roomCode = connectedUsers.get(playerID).getCurrentRoom();
+		if (!checkUserExist(playerID)) {
+			return;
+		}
+		const user = connectedUsers.get(playerID);
+		const roomCode = user.getCurrentRoom();
 		const room = rooms.get(roomCode);
+		if (room === undefined) {
+			return;
+		}
 		const game = room.getGame();
-		const player = connectedUsers.get(playerID).getPlayer(roomCode);
+		const player = user.getPlayer(roomCode);
+		if (player === undefined) {
+			return;
+		}
 		let theVoteTarget = null;
 		let theVoteTargetPlayer = null;
 		if (player.voteTarget !== null) {
@@ -6622,6 +6644,22 @@ io.on("connection", async (socket) => {
 		}
 	}
 
+	/**
+	 * Wraps a game clock tick so an exception stops only that game's clock
+	 * instead of crashing the process (and every other room with it).
+	 */
+	function guardGameTick(roomCode, game, tick) {
+		return () => {
+			try {
+				tick();
+			} catch (error) {
+				console.error(`game clock for room ${roomCode} failed, stopping it:`, error);
+				clearInterval(game.getGameInterval());
+				game.setGameInterval(null);
+			}
+		};
+	}
+
 	function clockHandler(playerID, roomCode, room, game) {
 		game.setCurrentCycle(0);
 		game.setCurrentPhase(0);
@@ -6652,7 +6690,7 @@ io.on("connection", async (socket) => {
 		checkForWin(playerID, room, roomCode, game);
 		// time is equal to intervalID
 		game.setGameInterval(
-			setInterval(() => {
+			setInterval(guardGameTick(roomCode, game, () => {
 				// console.log("THE CLOCK ID", GAME_CLOCK_ID)
 
 				console.log(
@@ -6773,7 +6811,7 @@ io.on("connection", async (socket) => {
 						game.getTimer().tick();
 					}
 				}
-			}, 1000),
+			}), 1000),
 		);
 	}
 
