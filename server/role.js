@@ -18,17 +18,17 @@ export class Role {
 		} else if (type === roleTypes.Godfather) {
 			this.killVoteCount = jsonData.roles.godfather.killVoteCount;
 		} else if (type === roleTypes.Mafioso) {
-			this.killVoteCount = jsonData.roles.mafioso.godfather.killVoteCount;
+			this.killVoteCount = jsonData.roles.mafioso.killVoteCount;
 		} else if (type === roleTypes.Surgeon) {
-			this.killVoteCount = jsonData.roles.surgeon.godfather.killVoteCount;
+			this.killVoteCount = jsonData.roles.surgeon.killVoteCount;
 			this.selfUsage = jsonData.roles.surgeon.selfUsage;
 		} else if (type === roleTypes.Witch) {
-			this.killVoteCount = jsonData.roles.witch.godfather.killVoteCount;
+			this.killVoteCount = jsonData.roles.witch.killVoteCount;
 		} else if (type === roleTypes.Framer) {
-			this.killVoteCount = jsonData.roles.framer.godfather.killVoteCount;
+			this.killVoteCount = jsonData.roles.framer.killVoteCount;
 		} else if (type === roleTypes.SerialKiller) {
 			this.killVoteCount =
-				jsonData.roles["serial killer"].godfather.killVoteCount;
+				jsonData.roles["serial killer"].killVoteCount;
 		} else if (type === roleTypes.Executioner) {
 			// executioner target (set to null)
 			this.target = jsonData.roles.executioner.target;
