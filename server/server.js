@@ -443,14 +443,14 @@ io.on("connection", async (socket) => {
 				const roomCode = connectedUsers.get(playerID).getCurrentRoom();
 				const room = rooms.get(roomCode);
 				if (room.getGame().getProgress()) {
-					const allReady = false;
-					playerIsReady = false;
+					let allReady = false;
+					let playerIsReady = false;
 					if (connectedUsers.get(playerID).getPlayer(roomCode).getReadyGame()) {
 						playerIsReady = true;
 					}
 					if (checkAllReadyGame(roomCode, playerID)) {
 						console.log("ALL PLAYERS READY in GAME");
-						const allReady = true;
+						allReady = true;
 					}
 					socket.emit(
 						"displayRoleCard",
@@ -479,14 +479,14 @@ io.on("connection", async (socket) => {
 				const roomCode = connectedUsers.get(playerID).getCurrentRoom();
 				const room = rooms.get(roomCode);
 				if (room.getGame().getProgress()) {
-					const allReady = false;
-					playerIsReady = false;
+					let allReady = false;
+					let playerIsReady = false;
 					if (connectedUsers.get(playerID).getPlayer(roomCode).getReadyGame()) {
 						playerIsReady = true;
 					}
 					if (checkAllReadyGame(roomCode, playerID)) {
 						console.log("ALL PLAYERS READY in GAME");
-						const allReady = true;
+						allReady = true;
 					}
 					socket.emit(
 						"displayRoleCard",
