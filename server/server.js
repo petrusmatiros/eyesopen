@@ -612,10 +612,10 @@ io.on("connection", async (socket) => {
 				const game = room.getGame();
 				if (room.getHost() === playerID) {
 					if (room.getGame().getProgress() === false) {
+						const newInputValue = Math.round(inputValue);
 						if (inputType === "actions") {
-							const newInputValue = Math.round(inputValue);
 							if (
-								newInputValue >= MIN_SECONDS ||
+								newInputValue >= MIN_SECONDS &&
 								newInputValue <= MAX_SECONDS
 							) {
 								game.settings[inputType].isDefault = false;
@@ -623,7 +623,7 @@ io.on("connection", async (socket) => {
 							}
 						} else if (inputType === "discussion") {
 							if (
-								newInputValue >= MIN_SECONDS ||
+								newInputValue >= MIN_SECONDS &&
 								newInputValue <= MAX_SECONDS
 							) {
 								game.settings[inputType].isDefault = false;
@@ -631,7 +631,7 @@ io.on("connection", async (socket) => {
 							}
 						} else if (inputType === "voting") {
 							if (
-								newInputValue >= MIN_SECONDS ||
+								newInputValue >= MIN_SECONDS &&
 								newInputValue <= MAX_SECONDS
 							) {
 								game.settings[inputType].isDefault = false;
@@ -1444,8 +1444,9 @@ io.on("connection", async (socket) => {
 					// About 60.4 million possible rooms((26+10)^5)
 					let notUniqueRoom = true;
 					let toBreak = 0;
+					let roomCode = null;
 					while (notUniqueRoom && toBreak < BREAK_LIMIT) {
-						const roomCode = randomstring.generate({
+						roomCode = randomstring.generate({
 							length: 5,
 							charset: "alphanumeric",
 							capitalization: "uppercase",
@@ -1814,8 +1815,8 @@ io.on("connection", async (socket) => {
 											.getPlayer(roomCode);
 										// New target
 										if (player.getRole().team.includes("evil")) {
+											let abilityMessage = "";
 											if (player.abilityTarget == null) {
-												let abilityMessage = "";
 												if (player.getRole().type.includes("surgeon")) {
 													if (
 														player.getRole().selfUsage > 0 &&
@@ -1838,7 +1839,6 @@ io.on("connection", async (socket) => {
 												player.abilityTarget !== targetID &&
 												player.abilityTarget !== null
 											) {
-												let abilityMessage = "";
 												if (player.getRole().type.includes("surgeon")) {
 													if (
 														player.getRole().selfUsage > 0 &&
@@ -1862,7 +1862,6 @@ io.on("connection", async (socket) => {
 												player.abilityTarget !== null
 											) {
 												player.abilityTarget = null;
-												let abilityMessage = "";
 												if (player.getRole().type.includes("surgeon")) {
 													abilityMessage = `${player.getPlayerName()} is not going to disguise anyone`;
 												} else if (player.getRole().type.includes("witch")) {
@@ -1970,9 +1969,10 @@ io.on("connection", async (socket) => {
 									}
 								}
 							} else if (elementID === "game-button-vote") {
+								let previousVoteTargetPlayer = null;
 								if (player.voteTarget !== null) {
 									if (player.voteTarget !== "skip") {
-										const previousVoteTargetPlayer = connectedUsers
+										previousVoteTargetPlayer = connectedUsers
 											.get(
 												getKeyFromValue(proxyIdenfication, player.voteTarget),
 											)
@@ -2193,9 +2193,10 @@ io.on("connection", async (socket) => {
 								// handle when first vote, change vote, remove vote skip
 								// handle so it actually can be voted on
 								if (game.getPhase() === "voting") {
+									let previousVoteTargetPlayer = null;
 									if (player.voteTarget !== null) {
 										if (player.voteTarget !== "skip") {
-											const previousVoteTargetPlayer = connectedUsers
+											previousVoteTargetPlayer = connectedUsers
 												.get(
 													getKeyFromValue(proxyIdenfication, player.voteTarget),
 												)
@@ -5425,12 +5426,14 @@ io.on("connection", async (socket) => {
 				const users = game.getAlive();
 				for (let i = 0; i < users.length; i++) {
 					if (users[i].getPlayer(roomCode).voteTarget !== null) {
+						let theVoteTarget = null;
+						let voteTargetPlayer = null;
 						if (users[i].getPlayer(roomCode).voteTarget !== "skip") {
-							const theVoteTarget = getKeyFromValue(
+							theVoteTarget = getKeyFromValue(
 								proxyIdenfication,
 								users[i].getPlayer(roomCode).voteTarget,
 							);
-							const voteTargetPlayer = connectedUsers
+							voteTargetPlayer = connectedUsers
 								.get(theVoteTarget)
 								.getPlayer(roomCode);
 						}
@@ -5467,12 +5470,14 @@ io.on("connection", async (socket) => {
 			const targets = new Map();
 			for (let i = 0; i < users.length; i++) {
 				if (users[i].getPlayer(roomCode).voteTarget !== null) {
+					let theVoteTarget = null;
+					let voteTargetPlayer = null;
 					if (users[i].getPlayer(roomCode).voteTarget !== "skip") {
-						const theVoteTarget = getKeyFromValue(
+						theVoteTarget = getKeyFromValue(
 							proxyIdenfication,
 							users[i].getPlayer(roomCode).voteTarget,
 						);
-						const voteTargetPlayer = connectedUsers
+						voteTargetPlayer = connectedUsers
 							.get(theVoteTarget)
 							.getPlayer(roomCode);
 					}
@@ -6255,6 +6260,8 @@ io.on("connection", async (socket) => {
 		const room = rooms.get(roomCode);
 		const game = room.getGame();
 		const player = connectedUsers.get(playerID).getPlayer(roomCode);
+		let theVoteTarget = null;
+		let theVoteTargetPlayer = null;
 		if (player.voteTarget !== null) {
 			if (player.voteTarget !== "skip") {
 				theVoteTarget = getKeyFromValue(proxyIdenfication, player.voteTarget);

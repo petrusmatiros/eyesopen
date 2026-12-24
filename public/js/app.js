@@ -129,13 +129,14 @@ function playMusic(toPlay, vol=100, wait=false) {
   // }
   setAudioCookie();
   try {
-    volume = JSON.parse(getCookie("volumeume")).music;
+    volume = JSON.parse(getCookie("volume")).music;
   } catch (e) {
     volume = 100;
   }
   playAudio(toPlay, volume, wait);
 }
 function playSFX(toPlay, vol=100, wait=false) {
+  let volume = vol;
   // if (audioToggle) {
   // }
   setAudioCookie();

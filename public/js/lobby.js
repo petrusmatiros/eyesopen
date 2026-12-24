@@ -5,6 +5,10 @@ const lobby = `${domain}/lobby/`;
 
 const minPlayers = 3;
 
+let canPickRole = false;
+let roleCount = 0;
+let userCount = 0;
+
 /**
  * [resetCookiePlayerID resets the playerID cookie to null]
  */
@@ -810,7 +814,7 @@ function showCard(element) {
     displayDescription.innerText = description;
     displayMission.innerText = mission;
     displayMission.style.backgroundColor = `var(--${team}-bg-mission`;
-    theSrc = `/assets/rolecards/${name}.webp`;
+    const theSrc = `/assets/rolecards/${name}.webp`;
     displayImage.src = theSrc;
     if (team.includes("good")) {
       displayRole.classList.add("good-selected-color");
@@ -863,10 +867,10 @@ socket.on("beginClearCemeteryRoom", (roomToClear) => {
   clearEvilRoom(roomToClear);
 });
 
-function clearEvilRoom() {
+function clearEvilRoom(roomToClear) {
   socket.emit("clearSpecificRoom", getPlayerID(), roomToClear);
 }
-function clearCemeteryRoom() {
+function clearCemeteryRoom(roomToClear) {
   socket.emit("clearSpecificRoom", getPlayerID(), roomToClear);
 }
 
